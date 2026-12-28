@@ -41,7 +41,7 @@ By default it reads `fineract.json` from `fineract-provider/build/resources/main
 
 ## First results
 
-On 8 endpoints, run against a build without my fixes, it found all the gaps from the tickets above without being told where to look. It also found new ones in the deposit product, client and office responses. That's 273 findings in total, including date fields.
+On 8 endpoints, run against a build without my fixes, it found the gaps from FINERACT-3654, 3668 and 3669 without being told where to look. It also found new ones in the deposit product, client and office responses. That's 273 findings in total, including date fields.
 
 ## Ideas for next steps
 
