@@ -24,6 +24,7 @@ Comparing JSON with the Swagger classes by hand is slow and easy to get wrong. G
 | `NOT RETURNED` | the docs mention the field, this response didn't have it (can be a null value, so it's worth a look, not proof) |
 | `TYPE` | the type doesn't match |
 | `DATE ARRAY` | the docs say a date string, the API returns `[year, month, day]` (hidden by default, use `--show-dates`) |
+| `EMPTY` | the response had no data, so there was nothing to compare |
 
 Fields marked `deprecated` in the docs are not reported as missing.
 
@@ -35,13 +36,32 @@ Needs Python 3 only, no extra packages. Start Fineract locally first (for exampl
 python contract_check.py
 python contract_check.py /v1/clients/1 /v1/offices/1
 python contract_check.py --spec path/to/fineract.json --json findings.json
+python contract_check.py --discover --summary summary.csv
 ```
+
+`--discover` checks every documented GET endpoint that needs no ID. `--summary` writes one row per endpoint to a CSV file.
 
 By default it reads `fineract.json` from `fineract-provider/build/resources/main/static/` and calls `https://localhost:8443/fineract-provider/api` as `mifos` on the `default` tenant.
 
-## First results
+## Results so far
 
-On 8 endpoints, run against a build without my fixes, it found the gaps from FINERACT-3654, 3668 and 3669 without being told where to look. It also found new ones in the deposit product, client and office responses. That's 273 findings in total, including date fields.
+**8 deposit endpoints, against a build without my fixes:** it found the gaps from FINERACT-3654, 3668 and 3669 without being told where to look.
+
+**Every documented GET endpoint that needs no ID** (`--discover`), on a local instance with a little test data:
+
+| | Endpoints |
+|---|---|
+| Found in fineract.json | 163 |
+| Returned data to compare | 93 |
+| ...of those, matching the docs | 26 |
+| ...of those, with mismatches | **67 (72%)** |
+| Returned no data (nothing to compare yet) | 55 |
+| Server error (HTTP 500) | 6 |
+| Other errors or skipped | 9 |
+
+The strongest findings are fields the API returns but the docs don't mention (253 in total, 48 of them in `/v1/loanproducts/template` alone), and a few schemas that describe the wrong shape, for example a single object documented where the API returns a page of results.
+
+`NOT RETURNED` findings are noisier: a field that is null in my test data, or a template endpoint that reuses the full object's schema, shows up there too. With more test data, the 55 empty endpoints could be checked as well.
 
 ## Ideas for next steps
 
